@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpDesk Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div class="login-page" id="loginPage">
+  <div class="login-bg"></div>
+  <div class="login-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px;">
+      <div class="logo-icon">🎫</div>
+      <div class="logo-text">Help<span>Desk</span> Pro</div>
+    </div>
+    <div class="login-title">Welcome back</div>
+    <div class="login-sub">Sign in to your account to continue</div>
+    <div class="login-form">
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" type="email" id="loginEmail" placeholder="Enter your email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div style="position:relative;">
+          <input class="form-input" type="password" id="loginPass" placeholder="••••••••" style="padding-right:42px;" onkeydown="if(event.key==='Enter')doLogin()">
+          <span onclick="toggleLoginPwd()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--text3);font-size:.9rem;" id="loginPwdIcon">👁</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <div class="forgot" onclick="showToast('📧 Contact system admin to reset password','info')">Forgot password?</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="doLogin()">Sign In →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div class="app" id="mainApp" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🎫</div>
+      <div class="logo-text">Help<span>Desk</span> Pro</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item active" id="nav-dashboard" onclick="go('dashboard')"><span class="ni">📊</span> Dashboard</div>
+      <div class="nav-item" id="nav-tickets"   onclick="go('tickets')"><span class="ni">🎫</span> All Tickets <span class="nav-badge" id="openCount">0</span></div>
+      <div class="nav-item" id="nav-create"    onclick="go('create')"><span class="ni">✏️</span> Create Ticket</div>
+      <div class="nav-item" id="nav-kanban"    onclick="go('kanban')"><span class="ni">📋</span> Kanban Board</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Manage</div>
+      <div class="nav-item" id="nav-users"  onclick="go('users')"><span class="ni">👥</span> Users</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">System</div>
+      <div class="nav-item" onclick="showToast('⚙️ Settings coming soon','info')"><span class="ni">⚙️</span> Settings</div>
+      <div class="nav-item" onclick="showToast('📈 Reports coming soon','info')"><span class="ni">📈</span> Reports</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-card" onclick="doLogout()">
+        <div class="avatar" id="sideAv">IA</div>
+        <div class="user-info">
+          <div class="user-name" id="sideName">IT Admin</div>
+          <div class="user-role" id="sideRole">Administrator</div>
+        </div>
+        <span style="color:var(--text3);">↩</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="search-wrap">
+        <span style="color:var(--text3);">🔍</span>
+        <input type="text" placeholder="Search tickets…" oninput="handleSearch(this.value)">
+      </div>
+      <div class="topbar-acts">
+        <div class="btn-icon" onclick="loadDashboard()">🔄</div>
+        <div class="btn-icon">
+          🔔<div class="notif-dot"></div>
+        </div>
+        <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;cursor:pointer;" id="greetName">IA</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== DASHBOARD ===== -->
+      <div class="page active" id="page-dashboard">
+        <div style="margin-bottom:22px;">
+          <h2 style="font-size:1.25rem;font-weight:800;">Good day, <span id="greetName" style="color:var(--accent);">User</span> 👋</h2>
+          <p style="color:var(--text2);font-size:.83rem;margin-top:4px;">Here's what's happening with your support tickets.</p>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon">🎫</div>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-label">Total Tickets</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-icon">🔵</div>
+            <div class="stat-value" id="statOpen">0</div>
+            <div class="stat-label">Open</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">🟡</div>
+            <div class="stat-value" id="statPending">0</div>
+            <div class="stat-label">Pending</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" id="statClosed">0</div>
+            <div class="stat-label">Resolved / Closed</div>
+          </div>
+        </div>
+        <div class="dash-grid">
+          <div class="dash-card">
+            <div class="dash-card-hdr">
+              <h3>Recent Activity</h3>
+              <span class="link" onclick="if(currentUser&&currentUser.role==='Admin')go('tickets');else showToast('🔒 Admin only','error')">View all →</span>
+            </div>
+            <div class="activity-list" id="activityFeed">
+              <div style="padding:20px;text-align:center;color:var(--text3);font-size:.82rem;">Loading activity…</div>
+            </div>
+          </div>
+          <div>
+            <div class="dash-card">
+              <div class="dash-card-hdr"><h3>Priority Breakdown</h3></div>
+              <div style="padding:18px 20px;">
+                <div class="bar-row"><label>Critical <span id="bCrit">0</span></label><div class="bar-track"><div class="bar-fill critical" id="bCritBar" style="width:0%"></div></div></div>
+                <div class="bar-row"><label>High <span id="bHigh">0</span></label><div class="bar-track"><div class="bar-fill high" id="bHighBar" style="width:0%"></div></div></div>
+                <div class="bar-row"><label>Medium <span id="bMed">0</span></label><div class="bar-track"><div class="bar-fill medium" id="bMedBar" style="width:0%"></div></div></div>
+                <div class="bar-row"><label>Low <span id="bLow">0</span></label><div class="bar-track"><div class="bar-fill low" id="bLowBar" style="width:0%"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="roleDashPanel" style="margin-top:18px;"></div>
+      </div>
+
+      <!-- ===== TICKETS LIST ===== -->
+      <div class="page" id="page-tickets">
+        <div class="filter-bar">
+          <select class="fsel" id="filterStatus"   onchange="loadTickets()"><option value="">All Status</option><option>open</option><option>pending</option><option>resolved</option><option>closed</option></select>
+          <select class="fsel" id="filterPriority" onchange="loadTickets()"><option value="">All Priority</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select>
+          <select class="fsel" id="filterCategory" onchange="loadTickets()"><option value="">All Category</option><option>Technical</option><option>Billing</option><option>Account</option><option>General</option><option>Bug Report</option></select>
+          <button class="btn btn-primary" style="margin-left:auto;" onclick="go('create')">✏️ New Ticket</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Ticket ID</th><th>Title</th><th>Status</th><th>Priority</th><th>Category</th><th>Assigned To</th><th>Created</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="ticketTbody">
+              <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3);">Loading…</td></tr>
+            </tbody>
+          </table>
+          <div class="pagination">
+            <span id="paginLabel">Loading…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CREATE TICKET ===== -->
+      <div class="page" id="page-create">
+        <div class="form-card" style="max-width:800px;">
+          <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:6px;">Create New Ticket</h2>
+          <p style="color:var(--text2);font-size:.83rem;margin-bottom:24px;">Fill in the details below to submit a support ticket</p>
+
+          <div style="margin-bottom:18px;">
+            <div class="form-group">
+              <label class="form-label">Subject *</label>
+              <input class="form-input" id="ctSubject" placeholder="Brief summary of the issue...">
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select class="form-sel" id="ctCategory">
+                <option value="">Select category...</option>
+                <option>Technical</option>
+                <option>Billing</option>
+                <option>Account</option>
+                <option>General</option>
+                <option>Bug Report</option>
+                <option>Hardware</option>
+                <option>Network</option>
+                <option>Software</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Department</label>
+              <select class="form-sel" id="ctDepartment">
+                <option value="">Select department...</option>
+                <option>IT Support</option>
+                <option>Human Resources</option>
+                <option>Finance</option>
+                <option>Operations</option>
+                <option>Sales</option>
+                <option>Marketing</option>
+                <option>Engineering</option>
+                <option>Legal</option>
+                <option>Management</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:18px;">
+            <div class="form-group">
+              <label class="form-label">Priority *</label>
+              <div class="priority-pills">
+                <div class="pp" data-p="critical" onclick="pickPriority(this)">&#128308; Critical</div>
+                <div class="pp" data-p="high"     onclick="pickPriority(this)">&#128992; High</div>
+                <div class="pp sel" data-p="medium" onclick="pickPriority(this)">&#128309; Medium</div>
+                <div class="pp" data-p="low"      onclick="pickPriority(this)">&#128994; Low</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:18px;">
+            <div class="form-group">
+              <label class="form-label">Description *</label>
+              <textarea class="form-textarea" id="ctDesc" placeholder="Describe your issue in detail... Include steps to reproduce, error messages, and what you have already tried." style="min-height:140px;"></textarea>
+            </div>
+          </div>
+
+          <div style="margin-bottom:24px;">
+            <label class="form-label" style="margin-bottom:10px;display:block;">Attachments <span style="font-weight:400;color:var(--text3);text-transform:none;font-size:.75rem;">(optional - max 10MB each)</span></label>
+            <div id="dropZone"
+              style="border:2px dashed var(--border2);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface2);"
+              onclick="document.getElementById('ctFiles').click()"
+              ondragover="event.preventDefault();this.style.borderColor='var(--accent)';this.style.background='rgba(79,124,255,.07)'"
+              ondragleave="this.style.borderColor='var(--border2)';this.style.background='var(--surface2)'"
+              ondrop="handleFileDrop(event)">
+              <div style="font-size:2rem;margin-bottom:8px;">&#128206;</div>
+              <div style="font-size:.88rem;font-weight:600;margin-bottom:4px;">Drag &amp; drop files here</div>
+              <div style="font-size:.75rem;color:var(--text3);">or click to browse &mdash; PNG, JPG, PDF, ZIP, DOCX, TXT supported</div>
+              <input type="file" id="ctFiles" multiple accept=".png,.jpg,.jpeg,.gif,.pdf,.zip,.docx,.doc,.txt,.xlsx,.csv,.log" style="display:none;" onchange="handleFileSelect(this.files)">
+            </div>
+            <div id="attachmentList" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;"></div>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-primary" onclick="submitTicket()">&#128640; Submit Ticket</button>
+            <button class="btn btn-secondary" onclick="go('dashboard')">Cancel</button>
+            <span id="attachCount" style="font-size:.78rem;color:var(--text3);margin-left:4px;"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== TICKET DETAIL ===== -->
+      <div class="page" id="page-detail">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <button class="btn btn-secondary" id="detailBackBtn">← Back</button>
+          <div id="detailAdminActions" style="margin-left:auto;display:flex;gap:8px;">
+            <button class="btn btn-danger" onclick="deleteCurrentTicket()">🗑 Delete</button>
+          </div>
+        </div>
+        <div class="detail-layout">
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="detail-card">
+              <div style="padding:20px 24px;border-bottom:1px solid var(--border);">
+                <div style="font-size:.75rem;color:var(--accent);font-weight:700;margin-bottom:6px;" id="detailId">—</div>
+                <div style="font-size:1.2rem;font-weight:800;margin-bottom:10px;" id="detailSubject">—</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;" id="detailBadges"></div>
+              </div>
+              <div style="padding:20px 24px;">
+                <p style="font-size:.88rem;color:var(--text2);line-height:1.7;" id="detailDesc"></p>
+              </div>
+            </div>
+            <div class="detail-card">
+              <div style="padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+                <h3 style="font-size:.95rem;font-weight:700;">💬 Conversation</h3>
+                <span style="font-size:.75rem;color:var(--text3);" id="commentCount">0 messages</span>
+              </div>
+              <div class="comments-list" id="commentsList"></div>
+              <div class="reply-bar">
+                <textarea id="replyInput" placeholder="Type your reply…" rows="2"></textarea>
+                <button class="btn btn-primary" onclick="sendReply()">Send ↑</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <!-- Admin: update status -->
+            <div class="side-card" id="adminStatusCard">
+              <h4>Update Status</h4>
+              <div class="status-opts">
+                <div class="sopt open"     onclick="setStatus(this,'open')">🔵 Open</div>
+                <div class="sopt pending"  onclick="setStatus(this,'pending')">🟡 Pending</div>
+                <div class="sopt resolved" onclick="setStatus(this,'resolved')">🟢 Resolved</div>
+                <div class="sopt closed"   onclick="setStatus(this,'closed')">✅ Closed</div>
+              </div>
+            </div>
+            <!-- User: read-only status -->
+            <div class="side-card" id="userStatusCard" style="display:none;">
+              <h4>Ticket Status</h4>
+              <div id="userStatusDisplay" style="padding:10px 14px;background:var(--surface2);border-radius:9px;font-weight:700;font-size:.88rem;text-align:center;"></div>
+            </div>
+            <!-- Details -->
+            <div class="side-card">
+              <h4>Details</h4>
+              <div class="meta-row"><span class="meta-key">Ticket ID</span><span class="meta-val" id="detailIdMeta">—</span></div>
+              <div class="meta-row"><span class="meta-key">Requester</span><span class="meta-val" id="detailRequester">—</span></div>
+              <div class="meta-row"><span class="meta-key">Category</span><span class="meta-val" id="detailCategory">—</span></div>
+              <div class="meta-row"><span class="meta-key">Priority</span><span id="detailPriorityBadge"></span></div>
+              <div class="meta-row" style="margin-bottom:0"><span class="meta-key">Created</span><span class="meta-val" id="detailDate">—</span></div>
+            </div>
+            <!-- Assigned user -->
+            <div class="side-card">
+              <h4>Assigned To</h4>
+              <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface2);border-radius:10px;">
+                <div id="assignedUserAv" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7b5cfa,#4f7cff);color:#fff;font-size:.85rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">IA</div>
+                <div>
+                  <div id="assignedUserName" style="font-weight:700;font-size:.88rem;">IT Admin</div>
+                  <div id="assignedUserRole" style="font-size:.72rem;color:var(--text3);">Administrator</div>
+                  <div id="assignedUserEmail" style="font-size:.72rem;color:var(--accent);margin-top:2px;"></div>
+                </div>
+              </div>
+            </div>
+            <!-- Admin: forward -->
+            <div class="side-card" id="adminForwardCard">
+              <h4>Forward / Reassign</h4>
+              <label class="form-label" style="margin-bottom:6px;display:block;">Forward to</label>
+              <select class="form-sel" id="assignAgent" style="margin-bottom:10px;"></select>
+              <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="reassignAgent()">↪ Forward Ticket</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== KANBAN ===== -->
+      <div class="page" id="page-kanban">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div>
+            <h2 style="font-size:1rem;font-weight:700;">Kanban Board</h2>
+            <p style="font-size:.78rem;color:var(--text2);margin-top:2px;">Drag &amp; drop tickets to update status</p>
+          </div>
+          <button class="btn btn-primary" onclick="go('create')">✏️ New Ticket</button>
+        </div>
+        <div class="kanban-board" id="kanbanBoard">
+          <div style="padding:24px;color:var(--text3);">Loading…</div>
+        </div>
+      </div>
+
+      <!-- ===== USERS ===== -->
+      <div class="page" id="page-users">
+        <div id="usersAdminBanner" style="display:none;background:rgba(255,79,107,.1);border:1px solid rgba(255,79,107,.2);border-radius:12px;padding:20px 24px;margin-bottom:18px;align-items:center;gap:14px;">
+          <span style="font-size:1.5rem;">🔒</span>
+          <div><div style="font-weight:700;">Admin Access Only</div><div style="font-size:.82rem;color:var(--text2);">User management is restricted to administrators.</div></div>
+        </div>
+        <div id="usersAdminArea">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+            <div>
+              <h2 style="font-size:1rem;font-weight:700;">User Management</h2>
+              <p style="font-size:.78rem;color:var(--text2);margin-top:2px;">Create, edit and manage system users</p>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+              <select class="fsel" id="filterRole" onchange="loadUsers()">
+                <option value="">All Roles</option>
+                <option value="Admin">Admin</option>
+                <option value="User">User</option>
+              </select>
+              <input class="fsel" type="text" id="searchUser" placeholder="🔍 Search users…" oninput="loadUsers()" style="width:180px;">
+              <button class="btn btn-primary" onclick="openUserModal()">➕ Add User</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;" id="userStatCards"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Tickets</th><th>Resolved</th><th>Joined</th><th>Actions</th>
+              </tr></thead>
+              <tbody id="usersTbody"></tbody>
+            </table>
+            <div class="pagination"><span id="usersLabel">Loading…</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ===== USER MODAL ===== -->
+<div id="userModal" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:32px;width:480px;max-width:96vw;position:relative;box-shadow:0 40px 80px rgba(0,0,0,.6);animation:fadeIn .2s ease;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+      <h3 style="font-size:1.1rem;font-weight:800;" id="modalTitle">Add New User</h3>
+      <button onclick="closeUserModal()" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:8px;width:30px;height:30px;font-size:1rem;cursor:pointer;">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input class="form-input" id="mFirstName" placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address *</label>
+        <input class="form-input" id="mEmail" type="email" placeholder="user@company.com">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label class="form-label">Role *</label>
+          <select class="form-sel" id="mRole">
+            <option value="Admin">👑 Admin</option>
+            <option value="User">👤 User</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-sel" id="mStatus">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password *</label>
+        <div style="position:relative;">
+          <input class="form-input" type="password" id="mPassword" placeholder="Min. 6 characters" style="padding-right:42px;">
+          <span onclick="togglePwd()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--text3);font-size:.9rem;" id="pwdToggleIcon">👁</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Department</label>
+        <input class="form-input" id="mDept" placeholder="e.g. IT Support">
+      </div>
+      <button class="btn btn-primary" id="saveUserBtn" style="width:100%;justify-content:center;margin-top:6px;" onclick="saveUser()">Save User</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DELETE MODAL ===== -->
+<div id="deleteModal" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:32px;width:400px;max-width:96vw;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,.6);">
+    <div style="font-size:2.5rem;margin-bottom:14px;">⚠️</div>
+    <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">Confirm Delete</h3>
+    <p id="deleteModalMsg" style="color:var(--text2);font-size:.85rem;margin-bottom:24px;"></p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-danger"    onclick="confirmDelete()" style="background:var(--danger);color:#fff;">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toastIcon">✅</span>
+  <span id="toastMsg">Done</span>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
