@@ -1,6 +1,12 @@
 {
+  "name": "ticketing-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "serve frontend",
+    "build": "echo 'Static site ready'"
+  },
   "dependencies": {
-    "npm": "^11.11.0",
-    "start": "^5.1.0"
+    "serve": "^14.2.0"
   }
 }
