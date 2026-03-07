@@ -35,7 +35,10 @@ const api = {
   deleteUser: (id)     => request('DELETE', `/users/${id}`),
 
   // Tickets
-  getTickets:     (params = {}) => request('GET', '/tickets?' + new URLSearchParams(params)),
+  getTickets:      (params = {}) => request('GET', '/tickets?' + new URLSearchParams(params)),
+  getMyTasks:      ()             => request('GET', '/tickets/my-tasks'),
+  getNextTicketNo: ()             => request('GET', '/tickets/next-id'),
+  completeTicket:  (id)           => request('PUT', `/tickets/${id}/complete`, {}),
   getTicketStats: ()            => request('GET', '/tickets/stats'),
   getTicket:      (id)          => request('GET', `/tickets/${id}`),
   createTicket:   (data)        => request('POST',   '/tickets', data),
@@ -49,4 +52,8 @@ const api = {
 
   // Activity
   getActivity: (limit = 20) => request('GET', `/activity?limit=${limit}`),
+
+  // Notifications
+  getNotifications: ()  => request('GET',  '/notifications'),
+  markNotifRead:    ()  => request('POST', '/notifications/mark-read', {}),
 };

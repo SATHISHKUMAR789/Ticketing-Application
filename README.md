@@ -1,4 +1,4 @@
-# 🎫 HelpDesk Pro — Full Stack Application
+# 🎫 KTMJ Support Portal — Full Stack Application
 
 A complete IT Help Desk ticketing system built with **Express.js**, **MySQL**, and **Vanilla JavaScript**.
 
